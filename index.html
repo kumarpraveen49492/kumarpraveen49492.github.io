@@ -171,7 +171,7 @@ input:hover,select:hover{border-color:#ffffff4d}.chk input{accent-color:var(--bl
 
 /* ---- moving text ---- */
 .px-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#text article .px-rot{font:500 clamp(16px,1.25vw,19px)/1.5 var(--hd);color:var(--t2);margin-top:4px;max-width:none}.px-rw{display:inline-block;overflow:hidden;vertical-align:bottom;color:var(--cy)}.px-rw b{display:inline-block;font-weight:600;white-space:nowrap}
+#text article .px-rot{font:500 clamp(16px,1.25vw,19px)/1.5 var(--hd);color:var(--t2);margin-top:4px;max-width:none}.px-rw{display:inline-grid;overflow:hidden;vertical-align:bottom;color:var(--cy)}.px-rw b{grid-area:1/1;justify-self:start;display:inline-block;font-weight:600;white-space:nowrap}
 .px-h1>span:not(:last-child)>span{background:linear-gradient(100deg,#f8fafc 42%,#8fb0ff 50%,#f8fafc 58%) 130% 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
 .px-on .px-h1>span:not(:last-child)>span{animation:pxLine .7s var(--ez) backwards,pxSheen 7s ease-in-out 1.6s infinite;animation-delay:calc(var(--d)*1ms),calc(1.6s + var(--d)*1ms)}@keyframes pxSheen{0%{background-position:130% 0}45%,to{background-position:-30% 0}}
 .hold .px-h1>span>span{animation-play-state:paused!important}.px-tw{display:inline-block}
@@ -739,9 +739,10 @@ part(()=>{
 
 /* ---- The line under the job title changes its last words ---- */
 part(()=>{
- const b=id('px-rw'),box=b.parentElement,T=['supplier invoices','company purchasing','IT support','door access'];let i=0,on=true;if(still)return;
- new IntersectionObserver(a=>{on=a[0].isIntersecting}).observe(box);const o={duration:380,easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'};
- setInterval(async()=>{if(!on||document.hidden||!moving())return;try{await b.animate([{translate:'0 0',opacity:1},{translate:'0 -105%',opacity:0}],o).finished;i=(i+1)%T.length;b.textContent=T[i];b.getAnimations().forEach(a=>a.cancel());b.animate([{translate:'0 105%',opacity:0},{translate:'0 0',opacity:1}],{duration:460,easing:o.easing})}catch{}},2600);
+ let b=id('px-rw'),i=0,on=true;const box=b.parentElement,T=['supplier invoices','company purchasing','IT support','door access'];if(still)return;
+ new IntersectionObserver(a=>{on=a[0].isIntersecting}).observe(box);const o={duration:460,easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'};
+ /* the next words slide in while the last ones leave, so the line is never empty */
+ setInterval(()=>{if(!on||document.hidden||!moving())return;qa('b',box).forEach(x=>{if(x!==b)x.remove()});const old=b,n=old.cloneNode();i=(i+1)%T.length;n.textContent=T[i];old.removeAttribute('id');box.append(n);b=n;old.animate([{translate:'0 0'},{translate:'0 -110%'}],o).onfinish=()=>old.remove();n.animate([{translate:'0 110%'},{translate:'0 0'}],{duration:460,easing:o.easing})},2600);
 });
 
 /* ---- Every demo answers with movement. These only watch the original demos ---- */
